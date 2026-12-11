@@ -39,6 +39,8 @@ jobs:
           clang -target arm64-apple-ios16.0 \
             -isysroot "$SDK" \
             -fuse-ld="$LLD" \
+            -Xlinker -arch -Xlinker arm64 \
+            -Xlinker -platform_version -Xlinker ios -Xlinker 16.0 -Xlinker 16.0 \
             -fobjc-arc -fblocks -O2 -Wall -Wno-unused-parameter \
             -I. -ISources \
             $SRC \
