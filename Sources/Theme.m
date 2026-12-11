@@ -149,10 +149,6 @@ __attribute__((constructor)) static void LDInitColors(void) {
 
 #pragma mark - LDChip
 
-@interface LDChip ()
-@property (nonatomic, strong) UILabel *label;
-@end
-
 @implementation LDChip
 
 - (instancetype)initWithTitle:(NSString *)title {
@@ -268,7 +264,8 @@ __attribute__((constructor)) static void LDInitColors(void) {
 
 - (void)setProgress:(NSNumber *)progress {
     _progress = progress;
-    [UIView animateWithDuration:0.25 animations:[self layoutSubviews]];
+    __weak typeof(self) w = self;
+    [UIView animateWithDuration:0.25 animations:^{ [w layoutSubviews]; }];
 }
 
 @end
