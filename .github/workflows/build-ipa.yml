@@ -29,6 +29,8 @@ jobs:
         run: |
           set -e
           echo "using SDK: $SDK"
+          LLD=$(ls /usr/bin/ld64.lld* | sort -V | tail -1)
+          echo "linker: $LLD"
           NAME=linkdownloader
           APP=build/Payload/$NAME.app
           mkdir -p "$APP"
@@ -36,7 +38,7 @@ jobs:
           echo "sources: $SRC"
           clang -target arm64-apple-ios16.0 \
             -isysroot "$SDK" \
-            -fuse-ld=ld64.lld \
+            -fuse-ld="$LLD" \
             -fobjc-arc -fblocks -O2 -Wall -Wno-unused-parameter \
             -I. -ISources \
             $SRC \
