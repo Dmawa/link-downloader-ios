@@ -8,7 +8,7 @@ UIColor *LDColor(uint32_t light, uint32_t dark);
 
 extern UIColor *LDBg, *LDSidebar, *LDSurface, *LDText, *LDText3, *LDBrand,
     *LDAccent, *LDPrimary, *LDPrimaryFg, *LDOk, *LDErr, *LDInfo, *LDWarn,
-    *LDWarnBg, *LDSeparator, *LDThumbBg, *LDChip;
+    *LDWarnBg, *LDSeparator, *LDThumbBg, *LDChipBg;
 
 /// 设计常量（8pt 网格 + 项目圆角）
 static const CGFloat LDCardRadius = 16;
