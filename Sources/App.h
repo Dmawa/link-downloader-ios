@@ -4,6 +4,8 @@
 #import "Model.h"
 #import "Pages.h"
 
+@class LDDrawerView;
+
 NS_ASSUME_NONNULL_BEGIN
 
 #pragma mark - 首页
@@ -19,7 +21,8 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic, strong) UITextField *inputField;
 @property (nonatomic, strong) UIButton *sendButton;
 @property (nonatomic, strong) LDChip *capsChip;
-@property (nonatomic, strong) UIButton *drawerBtn, *dlBtn;
+@property (nonatomic, strong) UIButton *drawerBtn;
+@property (nonatomic, strong) LDIconButton *dlBtn;
 @property (nonatomic, strong) UILabel *titleLabel, *countLabel;
 @property (nonatomic, strong) LDDrawerView *drawer;
 - (void)toggleSend:(BOOL)hasText;
@@ -36,7 +39,8 @@ NS_ASSUME_NONNULL_BEGIN
 - (instancetype)initWithOwner:(LDHomeViewController *)owner;
 - (void)show; - (void)hide;
 @property (nonatomic, readonly) BOOL visible;
-@property (nonatomic, strong) UIView *scrim, *panel;
+@property (nonatomic, strong) UIControl *scrim;
+@property (nonatomic, strong) UIView *panel;
 @property (nonatomic, weak) LDHomeViewController *owner;
 @end
 
