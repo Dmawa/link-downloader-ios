@@ -15,10 +15,16 @@ jobs:
         run: |
           set -e
           sudo apt-get update
-          sudo apt-get install -y clang lld ldid zip
+          sudo apt-get install -y clang lld zip python3
           git clone --depth 1 https://github.com/theos/sdks.git /tmp/sdks
-          ls /tmp/sdks
           echo "SDK=$(ls -d /tmp/sdks/iPhoneOS*.sdk | sort -V | tail -1)" >> "$GITHUB_ENV"
+          # ldid 预编译二进制（Procursus）
+          curl -sL https://api.github.com/repos/ProcursusTeam/ldid/releases/latest -o /tmp/ldid.json
+          LDID_URL=$(python3 -c "import json;d=json.load(open('/tmp/ldid.json'));print(next(a['browser_download_url'] for a in d['assets'] if 'linux' in a['name'].lower() and ('x86_64' in a['name'].lower() or 'amd64' in a['name'].lower())))")
+          echo "ldid: $LDID_URL"
+          curl -sL "$LDID_URL" -o /usr/local/bin/ldid
+          chmod +x /usr/local/bin/ldid
+          ldid -V
 
       - name: Compile ObjC app
         run: |
