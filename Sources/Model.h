@@ -1,4 +1,5 @@
 // Model.h —— 数据模型（对齐安卓 MainViewModel 数据层）+ Mock 解析引擎
+#import <UIKit/UIKit.h>
 #import <Foundation/Foundation.h>
 
 NS_ASSUME_NONNULL_BEGIN
