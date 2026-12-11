@@ -1,0 +1,49 @@
+name: Build iOS IPA (ObjC UI)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Compile ObjC app (same flow as XCPad xc_build.sh)
+        run: |
+          set -e
+          SDK=$(xcrun --sdk iphoneos --show-sdk-path)
+          NAME=linkdownloader
+          APP=build/Payload/$NAME.app
+          mkdir -p "$APP"
+          SRC=$(ls *.m Sources/*.m)
+          echo "sources: $SRC"
+          xcrun clang -target arm64-apple-ios16.0 \
+            -isysroot "$SDK" \
+            -fobjc-arc -fblocks -O2 -Wall -Wno-unused-parameter \
+            -I. -ISources \
+            $SRC \
+            -framework Foundation -framework UIKit -framework CoreGraphics -framework QuartzCore \
+            -o "$APP/$NAME"
+          cp Info.plist "$APP/Info.plist"
+          printf 'APPL????' > "$APP/PkgInfo"
+          chmod 755 "$APP/$NAME" "$APP/Info.plist" "$APP/PkgInfo"
+
+      - name: Sign with ldid (TrollStore entitlements)
+        run: |
+          brew install ldid
+          ldid -Sentitlements.plist build/Payload/linkdownloader.app/linkdownloader
+          ldid -e build/Payload/linkdownloader.app/linkdownloader
+
+      - name: Pack IPA
+        run: |
+          cd build
+          zip -qry linkdownloader.ipa Payload
+          ls -lh linkdownloader.ipa
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linkdownloader-ipa
+          path: build/linkdownloader.ipa
