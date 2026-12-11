@@ -1,4 +1,4 @@
-name: Build iOS IPA (ObjC UI)
+name: Build iOS IPA (Linux cross-compile)
 
 on:
   workflow_dispatch:
@@ -7,38 +7,46 @@ on:
 
 jobs:
   build:
-    runs-on: macos-14
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
 
-      - name: Compile ObjC app (same flow as XCPad xc_build.sh)
+      - name: Install toolchain (clang + ld64.lld + ldid + Theos iOS SDK)
         run: |
           set -e
-          SDK=$(xcrun --sdk iphoneos --show-sdk-path)
+          sudo apt-get update
+          sudo apt-get install -y clang lld ldid zip
+          git clone --depth 1 https://github.com/theos/sdks.git /tmp/sdks
+          ls /tmp/sdks
+          echo "SDK=$(ls -d /tmp/sdks/iPhoneOS*.sdk | sort -V | tail -1)" >> "$GITHUB_ENV"
+
+      - name: Compile ObjC app
+        run: |
+          set -e
+          echo "using SDK: $SDK"
           NAME=linkdownloader
           APP=build/Payload/$NAME.app
           mkdir -p "$APP"
           SRC=$(ls *.m Sources/*.m)
           echo "sources: $SRC"
-          xcrun clang -target arm64-apple-ios16.0 \
+          clang -target arm64-apple-ios16.0 \
             -isysroot "$SDK" \
+            -fuse-ld=ld64.lld \
             -fobjc-arc -fblocks -O2 -Wall -Wno-unused-parameter \
             -I. -ISources \
             $SRC \
             -framework Foundation -framework UIKit -framework CoreGraphics -framework QuartzCore \
             -o "$APP/$NAME"
-          cp Info.plist "$APP/Info.plist"
-          printf 'APPL????' > "$APP/PkgInfo"
-          chmod 755 "$APP/$NAME" "$APP/Info.plist" "$APP/PkgInfo"
 
       - name: Sign with ldid (TrollStore entitlements)
         run: |
-          brew install ldid
           ldid -Sentitlements.plist build/Payload/linkdownloader.app/linkdownloader
           ldid -e build/Payload/linkdownloader.app/linkdownloader
 
       - name: Pack IPA
         run: |
+          cp Info.plist build/Payload/linkdownloader.app/Info.plist
+          printf 'APPL????' > build/Payload/linkdownloader.app/PkgInfo
           cd build
           zip -qry linkdownloader.ipa Payload
           ls -lh linkdownloader.ipa
