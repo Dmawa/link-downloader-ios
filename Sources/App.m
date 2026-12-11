@@ -270,7 +270,6 @@
         self.capsChip.on = !caps;
         self.capsChip.label.text = caps ? @"字幕 · 弹幕版" : @"仅视频";
         [self.capsChip updateSize];
-        return YES;
     });
     [sheet addAction:[UIAlertAction actionWithTitle:@"网站登录信息" style:UIAlertActionStyleDefault handler:^(__unused UIAlertAction *a) {
         [LDToast show:@"网站登录信息（演示）"];
