@@ -27,7 +27,7 @@ UIColor *LDWarn      = nil;
 UIColor *LDWarnBg    = nil;
 UIColor *LDSeparator = nil;
 UIColor *LDThumbBg   = nil;
-UIColor *LDChip      = nil;
+UIColor *LDChipBg    = nil;
 
 __attribute__((constructor)) static void LDInitColors(void) {
     LDBg        = LDColor(0xFAF9F5, 0x262624);   // 主背景（象牙白/暖深灰，非纯黑）
@@ -46,7 +46,7 @@ __attribute__((constructor)) static void LDInitColors(void) {
     LDWarnBg    = LDColor(0xF7F0D8, 0x3A3423);
     LDSeparator = [LDColor(0x141413, 0xFAF9F5) colorWithAlphaComponent:0.09];
     LDThumbBg   = LDColor(0xECE9E0, 0x3A3A37);
-    LDChip      = [LDColor(0x141413, 0xFAF9F5) colorWithAlphaComponent:0.05];
+    LDChipBg    = [LDColor(0x141413, 0xFAF9F5) colorWithAlphaComponent:0.05];
 }
 
 #pragma mark - LDSparkView（8 根圆头棒，CADisplayLink 伸缩）
@@ -95,7 +95,7 @@ __attribute__((constructor)) static void LDInitColors(void) {
     self.start = CACurrentMediaTime();
     if (thinking && !self.link) {
         self.link = [CADisplayLink displayLinkWithTarget:self selector:@selector(tick)];
-        self.link addToRunLoop:[NSRunLoop mainRunLoop] forMode:NSRunLoopCommonModes];
+        [self.link addToRunLoop:[NSRunLoop mainRunLoop] forMode:NSRunLoopCommonModes];
     }
 }
 
@@ -173,7 +173,7 @@ __attribute__((constructor)) static void LDInitColors(void) {
 
 - (void)setOn:(BOOL)on {
     _on = on;
-    self.backgroundColor = on ? [LDAccent colorWithAlphaComponent:0.16] : LDChip;
+    self.backgroundColor = on ? [LDAccent colorWithAlphaComponent:0.16] : LDChipBg;
     self.label.textColor = on ? LDAccent : LDText3;
     self.label.font = [UIFont systemFontOfSize:12.5 weight:on ? UIFontWeightSemibold : UIFontWeightRegular];
     [self updateSize];
@@ -247,7 +247,7 @@ __attribute__((constructor)) static void LDInitColors(void) {
 - (instancetype)init {
     if (self = [super initWithFrame:CGRectMake(0, 0, 10, 4)]) {
         self.track = UIView.new;
-        self.track.backgroundColor = LDChip;
+        self.track.backgroundColor = LDChipBg;
         self.track.layer.cornerRadius = 2;
         self.bar = UIView.new;
         self.bar.backgroundColor = LDBrand;
