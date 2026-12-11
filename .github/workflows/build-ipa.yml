@@ -24,7 +24,6 @@ jobs:
           echo "ldid: $LDID_URL"
           curl -sL "$LDID_URL" -o /usr/local/bin/ldid
           chmod +x /usr/local/bin/ldid
-          ldid -V
 
       - name: Compile ObjC app
         run: |
