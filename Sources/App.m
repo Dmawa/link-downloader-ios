@@ -261,12 +261,12 @@
 
 - (void)showCapsSheet {
     UIAlertController *sheet = [UIAlertController alertControllerWithTitle:@"下载选项" message:nil preferredStyle:UIAlertControllerStyleActionSheet];
-    void (^cap)(NSString *, BOOL(^)(UIAlertAction *)) = ^(NSString *title, BOOL(^toggle)(UIAlertAction *a)) {
+    void (^cap)(NSString *, void(^)(UIAlertAction *)) = ^(NSString *title, void(^toggle)(UIAlertAction *a)) {
         UIAlertAction *a = [UIAlertAction actionWithTitle:title style:UIAlertActionStyleDefault handler:toggle];
         [sheet addAction:a];
     };
-    BOOL caps = [self.capsChip.title containsString:@"字幕"];
-    cap(caps ? @"关闭 字幕 · 弹幕版" : @"打开 字幕 · 弹幕版", ^BOOL(__unused UIAlertAction *a) {
+    BOOL caps = [self.capsChip.label.text containsString:@"字幕"];
+    cap(caps ? @"关闭 字幕 · 弹幕版" : @"打开 字幕 · 弹幕版", ^(UIAlertAction *a) {
         self.capsChip.on = !caps;
         self.capsChip.label.text = caps ? @"字幕 · 弹幕版" : @"仅视频";
         [self.capsChip updateSize];
@@ -727,7 +727,8 @@
 @interface LDPanCardCell () {
     UIView *_thumb;
     UILabel *_title, *_src, *_warn, *_downloadState;
-    UIButton *_qrBtn, *_download;
+    UIButton *_qrBtn;
+    LDPrimaryButton *_download;
     NSMutableArray<UIButton *> *_checks;
     NSMutableArray<UILabel *> *_fnames, *_fsizes;
     NSMutableArray<UIView *> *_frows;
@@ -777,7 +778,7 @@
         [card.content addSubview:_warn];
 
         _qrBtn = [UIButton buttonWithType:UIButtonTypeSystem];
-        _qrBtn.setTitle:@"扫码登录" forState:UIControlStateNormal;
+        [_qrBtn setTitle:@"扫码登录" forState:UIControlStateNormal];
         _qrBtn.titleLabel.font = [UIFont systemFontOfSize:12 weight:UIFontWeightSemibold];
         _qrBtn.backgroundColor = LDPrimary;
         _qrBtn.tintColor = LDPrimaryFg;
@@ -839,7 +840,7 @@
         ck.tag = [_frows count];
         [row addSubview:ck];
 
-        UIImageView *ic = [[UIImageView alloc] initWithImage:[UIImage systemImageNamed:f.name.hasSuffix:@"/" ? @"folder" : @"doc"]];
+        UIImageView *ic = [[UIImageView alloc] initWithImage:[UIImage systemImageNamed:([f.name hasSuffix:@"/"] ? @"folder" : @"doc")]];
         ic.tintColor = LDText3;
         ic.frame = CGRectMake(40, 14, 15, 15);
         [row addSubview:ic];
@@ -995,7 +996,7 @@
         vc.popoverPresentationController.sourceRect = CGRectMake(self.view.bounds.size.width / 2, 100, 0, 0);
         vc.popoverPresentationController.permittedArrowDirections = UIPopoverArrowDirectionAny;
     }
-    [self topPresented presentViewController:vc animated:YES completion:nil];
+    [[self topPresented] presentViewController:vc animated:YES completion:nil];
 }
 
 - (UIViewController *)topPresented {
